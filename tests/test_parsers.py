@@ -309,6 +309,23 @@ def test_catalog_classifies_supabase(write_json):
     assert g.data_classification == 'restricted'
 
 
+def test_catalog_classifies_sentry(write_json):
+    # https://github.com/Mihirajmera/agent-access-review/issues/44
+    # Sentry's MCP server reads issues and events and can change them
+    # (update_issue, create_issue_comment), so it must become a known,
+    # write-capable server instead of falling through as unclassified (AAR-12).
+    cfg = write_json('mcp.json', {'mcpServers': {
+        'sentry': {'command': 'npx', 'args': ['-y', '@sentry/mcp-server']},
+    }})
+    [agent] = load(cfg)
+    [g] = agent.grants
+    assert g.known
+    assert g.category == 'sentry'
+    assert {'read', 'write'} <= g.actions            # update_issue / create_issue_comment
+    assert g.untrusted_input                          # end-user error reports reach the agent
+    assert g.data_classification == 'confidential'    # events carry request data, user IDs and PII
+
+
 def test_discover_reads_configs_saved_with_a_byte_order_mark(tmp_path, capsys):
     # Notepad and PowerShell's Out-File write a BOM by default on Windows, and the epilog
     # points Windows users straight at %APPDATA%\Claude\claude_desktop_config.json. json.loads
