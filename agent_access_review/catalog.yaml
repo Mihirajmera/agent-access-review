@@ -187,6 +187,12 @@ servers:
     egress: true
     deprecated: true
 
+  "@sentry/mcp-server":                # update_issue, create_issue_comment, issue/event search per getsentry/toolkit
+    tool: sentry
+    actions: [read, write]
+    data_classification: confidential  # events often carry request data, user IDs and PII
+    untrusted_input: true              # error messages and request bodies come from end users
+
 # Remote (HTTP/SSE) MCP servers, matched on hostname.
 remote_hosts:
   "api.githubcopilot.com":
