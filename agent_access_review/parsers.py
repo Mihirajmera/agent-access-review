@@ -158,8 +158,12 @@ def _load(path: Path, source: str) -> list[Agent]:
 SKIP_DIRS = {'.git', 'node_modules', '.venv', 'venv', '__pycache__', '.tox'}
 
 
-def discover(paths: list[Path]) -> list[Agent]:
+def discover(paths: list[Path], population: dict | None = None) -> list[Agent]:
+    """Find and parse every config under `paths`. If `population` is given, it is filled with
+    'files' (config files read) and 'skipped' ([(source, reason)] for files that failed to parse),
+    so the report can say what the review did not cover."""
     agents: list[Agent] = []
+    files_read, skipped = 0, []
     for p in paths:
         files = sorted(f for f in p.rglob('*') if f.is_file() and not SKIP_DIRS & set(f.parts)) \
             if p.is_dir() else [p]
@@ -169,12 +173,23 @@ def discover(paths: list[Path]) -> list[Agent]:
             # Inside a scanned folder, record "<folder>/<relative path>" so evidence (and its hash)
             # doesn't depend on where the folder sits on this machine.
             source = f'{p.name}/{f.relative_to(p).as_posix()}' if p.is_dir() else None
+            files_read += 1
             try:
                 agents.extend(load(f, source))
             except (ValueError, yaml.YAMLError) as e:
                 # Malformed configs and unrelated files land here; skip, don't abort the review
                 print(f'warning: skipped {f}: {type(e).__name__}: {e}', file=sys.stderr)
+                skipped.append((source or f.as_posix(), _parse_error(e)))
+    if population is not None:
+        population.update(files=files_read, skipped=skipped)
     return _unique_ids(agents)
+
+
+def _parse_error(e: Exception) -> str:
+    """Error type and line only: YAML and config errors can quote the file, and the file may hold secrets."""
+    mark = getattr(e, 'problem_mark', None)
+    line = getattr(e, 'lineno', None) or (mark.line + 1 if mark else None)
+    return f'{type(e).__name__} at line {line}' if line else type(e).__name__
 
 
 def _unique_ids(agents: list[Agent]) -> list[Agent]:

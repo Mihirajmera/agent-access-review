@@ -2,6 +2,8 @@
 
 **5 agents**, **17 tool grants**, **44 findings** (28 high, 11 medium, 5 low).
 
+**Population:** 3 JSON/YAML files read, 5 agents reviewed, 0 files skipped.
+
 ## Agents
 
 | Agent | Source | Owner | Approved | Tools | High | Medium | Low |
