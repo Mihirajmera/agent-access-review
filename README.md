@@ -42,7 +42,7 @@ Secrets in your configs are masked before anything is written, so the output is 
 Or gate pull requests with the [GitHub Action](#as-a-ci-gate), so no one adds a risky MCP server unreviewed:
 
 ```yaml
-- uses: Mihirajmera/agent-access-review@v0.6.0
+- uses: Mihirajmera/agent-access-review@v0.7.0
   with:
     fail-on: high
 ```
@@ -170,7 +170,7 @@ flowchart LR
 2. **Classify.** An MCP config only says which server runs, not what it can do. The [capability catalog](agent_access_review/catalog.yaml) turns a server name into a grant: actions, data classification, whether it ingests untrusted content and whether it can send data out. Unknown servers are flagged (AAR-12), never assumed safe.
 3. **Redact, then hash.** Secrets are masked during parsing, before anything is stored, so evidence can be shared with auditors. Each agent's inventory and redacted source record are hashed with SHA-256 over canonical JSON, so any later edit to the evidence is detectable.
 4. **Review.** Every tool grant gets a recommended decision (**Keep / Modify / Revoke / Investigate**) and an empty column for the reviewer, the same shape as a user access review spreadsheet.
-5. **Export.** OSCAL 1.1.2 assessment results: one observation per agent pointing at its evidence file and hash, and one finding per NIST 800-53 control objective.
+5. **Export.** OSCAL 1.1.2 assessment results and the assessment plan they import: each agent defined as a component, one observation per agent pointing at its evidence file and hash, and one finding per NIST 800-53 control objective, linked to NIST's Rev. 5 OSCAL catalog. Every reference in the two files resolves.
 
 ### The review cycle
 
@@ -316,7 +316,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Mihirajmera/agent-access-review@v0.6.0   # or a commit SHA
+      - uses: Mihirajmera/agent-access-review@v0.7.0   # or a commit SHA
         with:
           paths: .mcp.json .vscode/mcp.json agents.yaml   # files or folders; default "."
           fail-on: high                                    # high | medium | low | never

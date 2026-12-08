@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 (2026-12-08)
+
+OSCAL output that a GRC tool can follow, not just parse:
+
+- `oscal/assessment-plan.json` is written next to the results, and `import-ap` points to it instead of `#`. The plan lists the agents in scope, the reviewed controls and the catalog. No system security plan exists for a scan, so `import-ssp` points to a scope note in the plan's back matter that says so.
+- Each agent is defined as a component in `local-definitions`, so observation subjects resolve. Before, they were UUIDs defined nowhere.
+- Reviewed controls link to the NIST SP 800-53 Rev. 5 OSCAL catalog. Findings target the control's assessment objective (`ac-2_obj`) instead of the control ID.
+- A test checks that every reference in both files resolves.
+
 ## 0.6.0 (2026-12-07)
 
 - The review packet now opens with a population line: JSON/YAML files read, agents reviewed, and files skipped. A config that can't be parsed is no longer only a warning on stderr: the packet names each skipped file with the error type and line, so a reviewer can see what the review did not cover. The file's contents are never quoted, because a broken config can still hold a secret. The console summary and `--format json` (`population`) carry the same counts.

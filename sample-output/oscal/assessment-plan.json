@@ -1,0 +1,159 @@
+{
+  "assessment-plan": {
+    "uuid": "47f6642a-504c-5519-b75f-af7e4194e07d",
+    "metadata": {
+      "title": "AI agent access review: plan",
+      "last-modified": "2026-10-12T00:00:00+00:00",
+      "version": "2026-10-12",
+      "oscal-version": "1.1.2"
+    },
+    "import-ssp": {
+      "href": "#8b4d3fb9-3d8c-5478-8872-cbc757e095d3"
+    },
+    "local-definitions": {
+      "components": [
+        {
+          "uuid": "903310a6-f28e-5230-acd6-fb11988949f4",
+          "type": "software",
+          "title": "Customer Support Copilot",
+          "status": {
+            "state": "operational"
+          },
+          "description": "AI agent support-copilot, defined in examples/agents.yaml."
+        },
+        {
+          "uuid": "eebc64da-d583-544d-aed2-f953bf770622",
+          "type": "software",
+          "title": "Finance Ops Agent",
+          "status": {
+            "state": "operational"
+          },
+          "description": "AI agent finance-ops-agent, defined in examples/agents.yaml."
+        },
+        {
+          "uuid": "3c4d7679-a982-5af0-8d5d-255124eeb964",
+          "type": "software",
+          "title": "DevOps Auto-Remediation Agent",
+          "status": {
+            "state": "operational"
+          },
+          "description": "AI agent devops-agent, defined in examples/agents.yaml."
+        },
+        {
+          "uuid": "5fc849b8-145c-5e4b-9c01-c29cc220f91f",
+          "type": "software",
+          "title": "MCP host (claude_desktop_config.json)",
+          "status": {
+            "state": "operational"
+          },
+          "description": "AI agent claude-desktop-config, defined in examples/claude_desktop_config.json."
+        },
+        {
+          "uuid": "e2eb5a84-e28f-5522-9f9e-6f14acce0bc2",
+          "type": "software",
+          "title": "MCP host (vscode-mcp.json)",
+          "status": {
+            "state": "operational"
+          },
+          "description": "AI agent vscode-mcp, defined in examples/vscode-mcp.json."
+        }
+      ]
+    },
+    "reviewed-controls": {
+      "links": [
+        {
+          "href": "#968f835b-b689-520d-892e-3b75b4601100",
+          "rel": "reference"
+        }
+      ],
+      "control-selections": [
+        {
+          "include-controls": [
+            {
+              "control-id": "ac-2"
+            },
+            {
+              "control-id": "ac-2.3"
+            },
+            {
+              "control-id": "ac-4"
+            },
+            {
+              "control-id": "ac-6"
+            },
+            {
+              "control-id": "cm-7"
+            },
+            {
+              "control-id": "cm-8"
+            },
+            {
+              "control-id": "ia-5"
+            },
+            {
+              "control-id": "ra-5"
+            },
+            {
+              "control-id": "sa-22"
+            },
+            {
+              "control-id": "sc-8"
+            },
+            {
+              "control-id": "si-2"
+            },
+            {
+              "control-id": "sr-3"
+            }
+          ]
+        }
+      ]
+    },
+    "assessment-subjects": [
+      {
+        "type": "component",
+        "include-subjects": [
+          {
+            "subject-uuid": "903310a6-f28e-5230-acd6-fb11988949f4",
+            "type": "component"
+          },
+          {
+            "subject-uuid": "eebc64da-d583-544d-aed2-f953bf770622",
+            "type": "component"
+          },
+          {
+            "subject-uuid": "3c4d7679-a982-5af0-8d5d-255124eeb964",
+            "type": "component"
+          },
+          {
+            "subject-uuid": "5fc849b8-145c-5e4b-9c01-c29cc220f91f",
+            "type": "component"
+          },
+          {
+            "subject-uuid": "e2eb5a84-e28f-5522-9f9e-6f14acce0bc2",
+            "type": "component"
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "968f835b-b689-520d-892e-3b75b4601100",
+          "title": "NIST SP 800-53 Rev. 5 catalog (OSCAL)",
+          "rlinks": [
+            {
+              "href": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+              "media-type": "application/json"
+            }
+          ]
+        },
+        {
+          "uuid": "8b4d3fb9-3d8c-5478-8872-cbc757e095d3",
+          "title": "Assessment scope",
+          "description": "No system security plan was provided. The system in scope is the AI agents in local-definitions, found in the scanned MCP configs and agent manifests."
+        }
+      ]
+    }
+  }
+}
