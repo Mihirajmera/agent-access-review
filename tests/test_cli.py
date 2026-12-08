@@ -63,3 +63,24 @@ def test_scan_default_output_unchanged(tmp_path: Path) -> None:
     with pytest.raises(json.JSONDecodeError):
         json.loads(proc.stdout)
     assert 'AGENT' in proc.stdout  # the human-readable table is still the default
+
+
+def test_skipped_config_is_counted_and_named_without_its_contents(tmp_path: Path) -> None:
+    folder = tmp_path / 'laptops'
+    folder.mkdir()
+    (folder / 'good.json').write_text(json.dumps({'mcpServers': {'fs': {'command': 'npx', 'args': ['x']}}}),
+                                      encoding='utf-8')
+    (folder / 'broken.json').write_text('{"mcpServers": {"gh": {"env": {"TOKEN": "ghp_secretvalue123"}}', encoding='utf-8')
+    (folder / 'broken.yaml').write_text('servers:\n  a: [1, 2\n  token: ghp_secretvalue123\n', encoding='utf-8')
+    out = tmp_path / 'review'
+
+    proc = run_cli('scan', str(folder), '--out', str(out))
+    assert proc.returncode == 0, proc.stderr
+    assert '3 JSON/YAML files read, 1 agents reviewed, 2 skipped: laptops/broken.json, laptops/broken.yaml' in proc.stdout
+    report = (out / 'access-review.md').read_text(encoding='utf-8')
+    assert '3 JSON/YAML files read, 1 agents reviewed, 2 files skipped because they could not be parsed' in report
+    assert '- `laptops/broken.json`: JSONDecodeError at line 1' in report
+    assert 'laptops/broken.yaml' in report and 'ghp_secretvalue123' not in report
+
+    payload = json.loads(run_cli('scan', str(folder), '--out', str(out), '--format', 'json').stdout)
+    assert payload['population']['files'] == 3 and len(payload['population']['skipped']) == 2

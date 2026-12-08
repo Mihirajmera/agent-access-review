@@ -42,7 +42,7 @@ Secrets in your configs are masked before anything is written, so the output is 
 Or gate pull requests with the [GitHub Action](#as-a-ci-gate), so no one adds a risky MCP server unreviewed:
 
 ```yaml
-- uses: Mihirajmera/agent-access-review@v0.5.0
+- uses: Mihirajmera/agent-access-review@v0.6.0
   with:
     fail-on: high
 ```
@@ -316,7 +316,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Mihirajmera/agent-access-review@v0.5.0   # or a commit SHA
+      - uses: Mihirajmera/agent-access-review@v0.6.0   # or a commit SHA
         with:
           paths: .mcp.json .vscode/mcp.json agents.yaml   # files or folders; default "."
           fail-on: high                                    # high | medium | low | never

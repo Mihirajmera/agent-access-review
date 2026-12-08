@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (2026-12-07)
+
+- The review packet now opens with a population line: JSON/YAML files read, agents reviewed, and files skipped. A config that can't be parsed is no longer only a warning on stderr: the packet names each skipped file with the error type and line, so a reviewer can see what the review did not cover. The file's contents are never quoted, because a broken config can still hold a secret. The console summary and `--format json` (`population`) carry the same counts.
+- Catalog: the Supabase MCP server is classified (#49, thanks @mentallyunstable-lab).
+
 ## 0.5.0 (2026-11-11)
 
 - GitHub Action: `uses: Mihirajmera/agent-access-review@<tag>` reviews MCP configs and agent manifests in CI, puts the review packet in the job summary and fails the step on findings at or above `fail-on`. A repo with no configs gets a notice instead of a failure.

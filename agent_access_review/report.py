@@ -97,12 +97,12 @@ def build_time() -> datetime:
 
 
 def write_all(results: list[tuple[Agent, list[Finding]]], out: Path, as_of: date,
-              collected: datetime | None = None) -> dict[str, Path]:
+              collected: datetime | None = None, population: dict | None = None) -> dict[str, Path]:
     collected = collected or build_time()
     out.mkdir(parents=True, exist_ok=True)
     evidence = write_evidence(results, out / 'evidence', as_of, collected)
     paths = {
-        'report': write_markdown(results, out / 'access-review.md', as_of, evidence),
+        'report': write_markdown(results, out / 'access-review.md', as_of, evidence, population),
         'sheet': write_csv(results, out / 'access-review.csv'),
         'oscal': write_oscal(results, out / 'oscal' / 'assessment-results.json', as_of, collected, evidence),
     }
@@ -157,13 +157,20 @@ def write_csv(results, path: Path) -> Path:
     return path
 
 
-def write_markdown(results, path: Path, as_of: date, evidence: dict) -> Path:
+def write_markdown(results, path: Path, as_of: date, evidence: dict, population: dict | None = None) -> Path:
     all_findings = [f for _, fs in results for f in fs]
     total = counts(all_findings)
     L = [f'# AI Agent Access Review: {as_of.isoformat()}', '',
          f'**{len(results)} agents**, **{sum(len(a.grants) for a, _ in results)} tool grants**, '
          f'**{len(all_findings)} findings** ({total["high"]} high, {total["medium"]} medium, {total["low"]} low).',
-         '', '## Agents', '',
+         '']
+    if population is not None:
+        skipped = population['skipped']
+        L += [f'**Population:** {population["files"]} JSON/YAML files read, {len(results)} agents reviewed, '
+              f'{len(skipped)} files skipped' + (' because they could not be parsed. These are not in this '
+              'review; fix them and run it again:' if skipped else '.'), '']
+        L += [f'- `{_cell(src)}`: {reason}' for src, reason in skipped] + ([''] if skipped else [])
+    L += ['## Agents', '',
          '| Agent | Source | Owner | Approved | Tools | High | Medium | Low |',
          '|---|---|---|---|---:|---:|---:|---:|']
     for agent, findings in results:

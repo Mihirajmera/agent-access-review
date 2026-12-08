@@ -57,17 +57,21 @@ def main(argv: list[str] | None = None) -> int:
 
 def run(paths: list[Path], out: Path, as_of: date, fail_on: str, demo: bool = False,
         fmt: str | None = None) -> int:
-    agents = discover(paths)
+    population: dict = {}
+    agents = discover(paths, population)
     if not agents:
         print('No MCP configs or agent manifests found.', file=sys.stderr)
         return 2
 
     results = [(a, run_all(a, as_of)) for a in agents]
-    written = write_all(results, out, as_of)
+    written = write_all(results, out, as_of, population=population)
+    skipped = population['skipped']
 
     if fmt == 'json':
         payload = {
             'as_of': as_of.isoformat(),
+            'population': {'files': population['files'], 'agents': len(agents),
+                           'skipped': [{'source': src, 'reason': why} for src, why in skipped]},
             'agents': [
                 {
                     'agent': agent.id,
@@ -94,6 +98,8 @@ def run(paths: list[Path], out: Path, as_of: date, fail_on: str, demo: bool = Fa
     for agent, findings in results:
         c = counts(findings)
         print(f'{agent.id[:28]:<28} {len(agent.grants):>5} {c["high"]:>5} {c["medium"]:>5} {c["low"]:>5}')
+    print(f'\n{population["files"]} JSON/YAML files read, {len(agents)} agents reviewed, {len(skipped)} skipped'
+          + (': ' + ', '.join(src for src, _ in skipped) if skipped else ''))
     print(f'\nReview packet: {written["report"]}\nDecision sheet: {written["sheet"]}\nOSCAL: {written["oscal"]}')
     if demo:
         print('\nOpen the review packet to see each agent\'s access, findings and recommended decisions.'
