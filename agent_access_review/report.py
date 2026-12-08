@@ -222,13 +222,22 @@ def _uid(*parts) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, 'agent-access-review:' + '/'.join(map(str, parts))))
 
 
+def _oscal_id(control: str) -> str:
+    """NIST 800-53 ID as the OSCAL catalog spells it: AC-2(3) -> ac-2.3."""
+    return control.lower().replace('(', '.').replace(')', '')
+
+
 def write_oscal(results, path: Path, as_of: date, collected: datetime, evidence: dict) -> Path:
     """OSCAL 1.1.2 assessment-results: one observation per agent, one finding per NIST
     800-53 control objective the checks map to."""
     path.parent.mkdir(parents=True, exist_ok=True)
     now = collected.isoformat()
-    observations, obs_by_agent = [], {}
+    observations, obs_by_agent, components = [], {}, []
     for agent, findings in results:
+        components.append({
+            'uuid': str(uuid.uuid5(uuid.NAMESPACE_URL, agent.source + '#' + agent.id)), 'type': 'software',
+            'title': agent.name, 'status': {'state': 'operational'},
+            'description': f'AI agent {agent.id}, defined in {agent.source}.'})
         oid = _uid(now, 'observation', agent.id)
         obs_by_agent[agent.id] = oid
         ev_path, digest = evidence[agent.id]
@@ -238,8 +247,7 @@ def write_oscal(results, path: Path, as_of: date, collected: datetime, evidence:
             'description': f'{len(agent.grants)} tool grants, {len(findings)} findings.',
             'methods': ['EXAMINE'],
             'types': ['finding' if findings else 'control-objective'],
-            'subjects': [{'subject-uuid': str(uuid.uuid5(uuid.NAMESPACE_URL, agent.source + '#' + agent.id)),
-                          'type': 'component', 'title': agent.name}],
+            'subjects': [{'subject-uuid': components[-1]['uuid'], 'type': 'component', 'title': agent.name}],
             'relevant-evidence': [{'href': f'../evidence/{ev_path.name}', 'description': 'Hashed agent inventory',
                                    'props': [{'name': 'sha256', 'value': digest}]}],
             'collected': now,
@@ -256,27 +264,56 @@ def write_oscal(results, path: Path, as_of: date, collected: datetime, evidence:
             'uuid': _uid(now, 'finding', ctl),
             'title': f'{ctl}: {", ".join(check_ids)}',
             'description': '; '.join(CONTROLS[c]['title'] for c in check_ids),
-            'target': {'type': 'objective-id', 'target-id': ctl.lower().replace('(', '.').replace(')', ''),
+            'target': {'type': 'objective-id', 'target-id': _oscal_id(ctl) + '_obj',   # the control's assessment objective
                        'status': {'state': 'not-satisfied' if failing else 'satisfied'}},
             'related-observations': [{'observation-uuid': obs_by_agent[a]} for a in (failing or obs_by_agent)],
         })
 
-    doc = {'assessment-results': {
-        'uuid': _uid(now, 'assessment-results'),
-        'metadata': {'title': 'AI agent access review', 'last-modified': now,
-                     'version': as_of.isoformat(), 'oscal-version': '1.1.2'},
-        'import-ap': {'href': '#'},
-        'results': [{
-            'uuid': _uid(now, 'result'),
-            'title': f'Agent access review as of {as_of.isoformat()}',
-            'description': 'Automated review of AI agent tool access, credentials and approvals.',
-            'start': now, 'end': now,
-            'reviewed-controls': {'control-selections': [
-                {'include-controls': [{'control-id': c.lower().replace('(', '.').replace(')', '')}
-                                      for c in sorted(by_control)]}]},
-            'observations': observations,
-            'findings': oscal_findings,
-        }],
-    }}
-    path.write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8', newline='\n')
+    write_plan_and_results(
+        path, lambda *p: _uid(now, *p), {'last-modified': now, 'version': as_of.isoformat()},
+        'AI agent access review', components, [_oscal_id(c) for c in sorted(by_control)],
+        'NIST SP 800-53 Rev. 5 catalog (OSCAL)', NIST_CATALOG,
+        'No system security plan was provided. The system in scope is the AI agents in local-definitions, '
+        'found in the scanned MCP configs and agent manifests.',
+        {'uuid': _uid(now, 'result'),
+         'title': f'Agent access review as of {as_of.isoformat()}',
+         'description': 'Automated review of AI agent tool access, credentials and approvals.',
+         'start': now, 'end': now, 'observations': observations, 'findings': oscal_findings})
     return path
+
+
+NIST_CATALOG = ('https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/'
+                'NIST_SP-800-53_rev5_catalog.json')
+
+
+def write_plan_and_results(path: Path, uid, meta: dict, title: str, components: list, control_ids: list,
+                           catalog_title: str, catalog_href: str, scope: str, result: dict) -> None:
+    """Write the results and an assessment plan next to them, so every reference resolves: import-ap
+    opens the plan, each observation subject is a component defined in both files, and the reviewed
+    controls link to the catalog their IDs come from."""
+    meta = {**meta, 'oscal-version': '1.1.2'}
+    catalog = {'uuid': uid('catalog'), 'title': catalog_title,
+               'rlinks': [{'href': catalog_href, 'media-type': 'application/json'}]}
+    scope_res = {'uuid': uid('scope'), 'title': 'Assessment scope', 'description': scope}
+    reviewed = {'links': [{'href': '#' + catalog['uuid'], 'rel': 'reference'}],
+                'control-selections': [{'include-controls': [{'control-id': c} for c in control_ids]}]}
+    plan = {'assessment-plan': {
+        'uuid': uid('assessment-plan'),
+        'metadata': {'title': title + ': plan', **meta},
+        'import-ssp': {'href': '#' + scope_res['uuid']},     # no SSP exists; the scope resource says so
+        'local-definitions': {'components': components},
+        'reviewed-controls': reviewed,
+        'assessment-subjects': [{'type': 'component', 'include-subjects': [
+            {'subject-uuid': c['uuid'], 'type': 'component'} for c in components]}],
+        'back-matter': {'resources': [catalog, scope_res]},
+    }}
+    doc = {'assessment-results': {
+        'uuid': uid('assessment-results'),
+        'metadata': {'title': title, **meta},
+        'import-ap': {'href': 'assessment-plan.json'},
+        'results': [{**result, 'local-definitions': {'components': components}, 'reviewed-controls': reviewed}],
+        'back-matter': {'resources': [catalog]},
+    }}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for target, d in ((path.parent / 'assessment-plan.json', plan), (path, doc)):
+        target.write_text(json.dumps(d, indent=2) + '\n', encoding='utf-8', newline='\n')

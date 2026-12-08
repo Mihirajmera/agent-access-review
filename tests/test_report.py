@@ -58,8 +58,8 @@ def test_oscal_findings(tmp_path):
     result = doc['results'][0]
     assert len(result['observations']) == 5
     states = {f['target']['target-id']: f['target']['status']['state'] for f in result['findings']}
-    assert states['ac-2.3'] == 'not-satisfied'
-    assert set(states) == {'ac-2', 'ac-2.3', 'ac-4', 'ac-6', 'cm-7', 'cm-8', 'ia-5', 'ra-5', 'sa-22', 'sc-8', 'si-2', 'sr-3'}
+    assert states['ac-2.3_obj'] == 'not-satisfied'
+    assert set(states) == {c + '_obj' for c in ['ac-2', 'ac-2.3', 'ac-4', 'ac-6', 'cm-7', 'cm-8', 'ia-5', 'ra-5', 'sa-22', 'sc-8', 'si-2', 'sr-3']}
     obs_ids = {o['uuid'] for o in result['observations']}
     assert all(r['observation-uuid'] in obs_ids for f in result['findings'] for r in f['related-observations'])
 
@@ -136,3 +136,22 @@ def test_a_pipe_in_a_value_does_not_add_a_column(tmp_path):
     header = next(line for line in lines if line.startswith('| Tool | Type | Resource'))
     assert inventory[0].count('|') - inventory[0].count('\\|') == header.count('|')
 
+
+
+def test_oscal_references_resolve(tmp_path):
+    """Schema-valid isn't enough: an importer must be able to follow every reference."""
+    import re
+    _, paths = review(tmp_path)
+    folder = paths['oscal'].parent
+    ar = json.loads(paths['oscal'].read_text(encoding='utf-8'))['assessment-results']
+    ap = json.loads((folder / ar['import-ap']['href']).read_text(encoding='utf-8'))['assessment-plan']
+    for doc in (ar, ap):
+        resources = {r['uuid'] for r in doc['back-matter']['resources']}
+        assert all(h in resources for h in re.findall(r'"href": "#([^"]*)"', json.dumps(doc)))
+    result = ar['results'][0]
+    components = {c['uuid'] for c in result['local-definitions']['components']}
+    assert components == {c['uuid'] for c in ap['local-definitions']['components']}
+    subjects = {s['subject-uuid'] for o in result['observations'] for s in o.get('subjects', [])}
+    assert len(subjects) == 5 and subjects <= components
+    controls = {c['control-id'] for c in result['reviewed-controls']['control-selections'][0]['include-controls']}
+    assert all(f['target']['target-id'].removesuffix('_obj') in controls for f in result['findings'])
