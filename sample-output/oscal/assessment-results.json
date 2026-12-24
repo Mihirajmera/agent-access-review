@@ -8,7 +8,7 @@
       "oscal-version": "1.1.2"
     },
     "import-ap": {
-      "href": "#"
+      "href": "assessment-plan.json"
     },
     "results": [
       {
@@ -17,50 +17,6 @@
         "description": "Automated review of AI agent tool access, credentials and approvals.",
         "start": "2026-10-12T00:00:00+00:00",
         "end": "2026-10-12T00:00:00+00:00",
-        "reviewed-controls": {
-          "control-selections": [
-            {
-              "include-controls": [
-                {
-                  "control-id": "ac-2"
-                },
-                {
-                  "control-id": "ac-2.3"
-                },
-                {
-                  "control-id": "ac-4"
-                },
-                {
-                  "control-id": "ac-6"
-                },
-                {
-                  "control-id": "cm-7"
-                },
-                {
-                  "control-id": "cm-8"
-                },
-                {
-                  "control-id": "ia-5"
-                },
-                {
-                  "control-id": "ra-5"
-                },
-                {
-                  "control-id": "sa-22"
-                },
-                {
-                  "control-id": "sc-8"
-                },
-                {
-                  "control-id": "si-2"
-                },
-                {
-                  "control-id": "sr-3"
-                }
-              ]
-            }
-          ]
-        },
         "observations": [
           {
             "uuid": "5ad1a87a-fefa-5162-9416-25acd1780284",
@@ -225,7 +181,7 @@
             "description": "Every agent has an accountable human owner; Agent access is approved and recertified within 90 days",
             "target": {
               "type": "objective-id",
-              "target-id": "ac-2",
+              "target-id": "ac-2_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -251,7 +207,7 @@
             "description": "Dormant agent access is removed after 90 days",
             "target": {
               "type": "objective-id",
-              "target-id": "ac-2.3",
+              "target-id": "ac-2.3_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -277,7 +233,7 @@
             "description": "No unmitigated data exfiltration path",
             "target": {
               "type": "objective-id",
-              "target-id": "ac-4",
+              "target-id": "ac-4_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -300,7 +256,7 @@
             "description": "Privileged agent actions require human approval; Tool scopes follow least privilege; Code and shell execution is sandboxed",
             "target": {
               "type": "objective-id",
-              "target-id": "ac-6",
+              "target-id": "ac-6_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -326,7 +282,7 @@
             "description": "Code and shell execution is sandboxed",
             "target": {
               "type": "objective-id",
-              "target-id": "cm-7",
+              "target-id": "cm-7_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -346,7 +302,7 @@
             "description": "Every tool's capabilities are inventoried",
             "target": {
               "type": "objective-id",
-              "target-id": "cm-8",
+              "target-id": "cm-8_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -366,7 +322,7 @@
             "description": "No credentials are hardcoded in agent configuration; Agent credentials are rotated within 90 days",
             "target": {
               "type": "objective-id",
-              "target-id": "ia-5",
+              "target-id": "ia-5_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -392,7 +348,7 @@
             "description": "Tool servers have no known vulnerabilities",
             "target": {
               "type": "objective-id",
-              "target-id": "ra-5",
+              "target-id": "ra-5_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -409,7 +365,7 @@
             "description": "Tool servers are still maintained upstream",
             "target": {
               "type": "objective-id",
-              "target-id": "sa-22",
+              "target-id": "sa-22_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -426,7 +382,7 @@
             "description": "Remote tools use encrypted transport",
             "target": {
               "type": "objective-id",
-              "target-id": "sc-8",
+              "target-id": "sc-8_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -443,7 +399,7 @@
             "description": "Tool servers are still maintained upstream; Tool servers have no known vulnerabilities",
             "target": {
               "type": "objective-id",
-              "target-id": "si-2",
+              "target-id": "si-2_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -463,7 +419,7 @@
             "description": "Tool packages are pinned to a version",
             "target": {
               "type": "objective-id",
-              "target-id": "sr-3",
+              "target-id": "sr-3_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -477,8 +433,121 @@
               }
             ]
           }
-        ]
+        ],
+        "local-definitions": {
+          "components": [
+            {
+              "uuid": "903310a6-f28e-5230-acd6-fb11988949f4",
+              "type": "software",
+              "title": "Customer Support Copilot",
+              "status": {
+                "state": "operational"
+              },
+              "description": "AI agent support-copilot, defined in examples/agents.yaml."
+            },
+            {
+              "uuid": "eebc64da-d583-544d-aed2-f953bf770622",
+              "type": "software",
+              "title": "Finance Ops Agent",
+              "status": {
+                "state": "operational"
+              },
+              "description": "AI agent finance-ops-agent, defined in examples/agents.yaml."
+            },
+            {
+              "uuid": "3c4d7679-a982-5af0-8d5d-255124eeb964",
+              "type": "software",
+              "title": "DevOps Auto-Remediation Agent",
+              "status": {
+                "state": "operational"
+              },
+              "description": "AI agent devops-agent, defined in examples/agents.yaml."
+            },
+            {
+              "uuid": "5fc849b8-145c-5e4b-9c01-c29cc220f91f",
+              "type": "software",
+              "title": "MCP host (claude_desktop_config.json)",
+              "status": {
+                "state": "operational"
+              },
+              "description": "AI agent claude-desktop-config, defined in examples/claude_desktop_config.json."
+            },
+            {
+              "uuid": "e2eb5a84-e28f-5522-9f9e-6f14acce0bc2",
+              "type": "software",
+              "title": "MCP host (vscode-mcp.json)",
+              "status": {
+                "state": "operational"
+              },
+              "description": "AI agent vscode-mcp, defined in examples/vscode-mcp.json."
+            }
+          ]
+        },
+        "reviewed-controls": {
+          "links": [
+            {
+              "href": "#968f835b-b689-520d-892e-3b75b4601100",
+              "rel": "reference"
+            }
+          ],
+          "control-selections": [
+            {
+              "include-controls": [
+                {
+                  "control-id": "ac-2"
+                },
+                {
+                  "control-id": "ac-2.3"
+                },
+                {
+                  "control-id": "ac-4"
+                },
+                {
+                  "control-id": "ac-6"
+                },
+                {
+                  "control-id": "cm-7"
+                },
+                {
+                  "control-id": "cm-8"
+                },
+                {
+                  "control-id": "ia-5"
+                },
+                {
+                  "control-id": "ra-5"
+                },
+                {
+                  "control-id": "sa-22"
+                },
+                {
+                  "control-id": "sc-8"
+                },
+                {
+                  "control-id": "si-2"
+                },
+                {
+                  "control-id": "sr-3"
+                }
+              ]
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "968f835b-b689-520d-892e-3b75b4601100",
+          "title": "NIST SP 800-53 Rev. 5 catalog (OSCAL)",
+          "rlinks": [
+            {
+              "href": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+              "media-type": "application/json"
+            }
+          ]
+        }
+      ]
+    }
   }
 }
